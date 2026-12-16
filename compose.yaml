@@ -1,0 +1,17 @@
+
+services:
+  agendaturnos:
+    # Construye la imagen utilizando nuestro Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # Nombre del contenedor
+    container_name: agendaturnos
+
+    # Relaciona el puerto 8080 del equipo con el puerto 80 de Nginx
+    ports:
+      - "8080:80"
+
+    # Reinicia el servicio si ocurre una interrupción
+    restart: unless-stopped

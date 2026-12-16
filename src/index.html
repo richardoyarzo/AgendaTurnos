@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgendaTurnos | Centro Médico</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header class="encabezado">
+        <div class="contenedor">
+            <h1>AgendaTurnos</h1>
+            <p>Centro de Atención Ambulatoria</p>
+        </div>
+    </header>
+
+    <main class="contenedor">
+
+        <section class="bienvenida">
+            <h2>Bienvenido a AgendaTurnos</h2>
+            <p>Encuentra tu especialidad médica y consulta
+               nuestros horarios disponibles.</p>
+        </section>
+
+        <section class="estado">
+            <h2>Estado general del servicio</h2>
+            <p><span class="indicador"></span> Servicio disponible</p>
+            <small>Entorno de desarrollo simulado</small>
+        </section>
+
+        <section class="especialidades">
+            <h2>Especialidades médicas</h2>
+
+            <div class="tarjetas">
+                <article class="tarjeta">
+                    <h3>Medicina General</h3>
+                    <p>Atención médica preventiva y general.</p>
+                    <strong>09:00 - 12:00</strong>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Cardiología</h3>
+                    <p>Evaluación y control cardiovascular.</p>
+                    <strong>10:00 - 14:00</strong>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Pediatría</h3>
+                    <p>Atención médica infantil.</p>
+                    <strong>09:30 - 13:00</strong>
+                </article>
+
+                <article class="tarjeta">
+                    <h3>Traumatología</h3>
+                    <p>Evaluación del sistema musculoesquelético.</p>
+                    <strong>11:00 - 15:00</strong>
+                </article>
+            </div>
+        </section>
+
+        <section class="solicitud">
+            <h2>Solicitud de hora médica</h2>
+
+            <form id="formulario">
+                <label for="nombre">Nombre del paciente:</label>
+                <input type="text" id="nombre"
+                       placeholder="Ingrese su nombre">
+
+                <label for="especialidad">Especialidad:</label>
+                <select id="especialidad">
+                    <option>Medicina General</option>
+                    <option>Cardiología</option>
+                    <option>Pediatría</option>
+                    <option>Traumatología</option>
+                </select>
+
+                <label for="fecha">Fecha solicitada:</label>
+                <input type="date" id="fecha">
+
+                <button type="button"
+                    onclick="alert('Formulario demostrativo. No se realizan reservas reales.')">
+                    Solicitar hora
+                </button>
+            </form>
+            <p class="nota">Formulario demostrativo. No almacena información
+               ni realiza reservas reales.</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>AgendaTurnos - Proyecto académico DevOps | 2026</p>
+    </footer>
+
+</body>
+</html>
