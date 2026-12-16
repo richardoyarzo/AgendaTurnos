@@ -1,0 +1,114 @@
+
+# Nombre del flujo de integración y despliegue
+name: CI-CD AgendaTurnos
+
+# Ejecutar cuando exista un push o pull request hacia main
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+
+  # JOB 1: Construcción de la imagen Docker
+  build:
+    name: Build - Construcción
+    runs-on: ubuntu-latest
+
+    steps:
+      # Descarga el código del repositorio
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      # Construye la imagen del proyecto
+      - name: Construir imagen Docker
+        run: docker build -t agendaturnos:latest .
+
+  # JOB 2: Pruebas del contenido y del servicio
+  test:
+    name: Test - Pruebas
+    runs-on: ubuntu-latest
+
+    # Solo continúa si build termina correctamente
+    needs: build
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      # Comprueba que existan los archivos obligatorios
+      - name: Verificar archivos del proyecto
+        run: |
+          test -s src/index.html
+          test -s src/styles.css
+          test -s src/verificacion.html
+          test -s Dockerfile
+          test -s compose.yaml
+
+      # Comprueba que la página principal contenga AgendaTurnos
+      - name: Verificar contenido HTML
+        run: |
+          grep -q "AgendaTurnos" src/index.html
+
+      # Construye la imagen para ejecutar las pruebas
+      - name: Construir imagen para pruebas
+        run: docker build -t agendaturnos:test .
+
+      # Inicia un contenedor temporal
+      - name: Iniciar servicio de prueba
+        run: docker run -d --name agendaturnos-test -p 8080:80 agendaturnos:test
+
+      # Comprueba las rutas HTTP
+      - name: Verificar servicio web
+        run: |
+          for i in {1..15}; do
+            if curl -fsS http://localhost:8080/ > /dev/null; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://localhost:8080/ | grep -q "AgendaTurnos"
+          curl -fsS http://localhost:8080/verificacion.html | grep -q "SERVICIO DISPONIBLE"
+
+      # Limpia el contenedor de pruebas
+      - name: Finalizar pruebas
+        if: always()
+        run: docker rm -f agendaturnos-test || true
+
+  # JOB 3: Despliegue simulado en el entorno de desarrollo
+  deploy:
+    name: Deploy - Despliegue
+    runs-on: ubuntu-latest
+
+    # Depende de las pruebas y de la construcción
+    needs: [build, test]
+
+    # Solo despliega después de un push exitoso a main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      # Levanta el servicio mediante Docker Compose
+      - name: Desplegar con Docker Compose
+        run: docker compose up -d --build
+
+      # Comprueba que el contenedor esté activo
+      - name: Verificar estado del contenedor
+        run: docker compose ps
+
+      # Comprueba la página principal y la ruta de verificación
+      - name: Comprobar servicio desplegado
+        run: |
+          curl -fsS http://localhost:8080/
+          curl -fsS http://localhost:8080/verificacion.html | grep -q "SERVICIO DISPONIBLE"
+
+      # Finaliza limpiamente el entorno simulado
+      - name: Limpiar entorno
+        if: always()
+        run: docker compose down
